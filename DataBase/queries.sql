@@ -96,10 +96,17 @@ WHERE booking_id = 5;
 ROLLBACK TO SAVEPOINT after_booking_update;
 
 COMMIT;
+BEGIN;
+UPDATE booking
+SET status = 'CONFIRMED', payment_status = 'PAID'
+WHERE booking_id = 5;
 
--- 9) Access-level check examples (run after roles are created)
--- SET ROLE agent_role;
--- SELECT * FROM flight;       -- allowed
--- INSERT INTO booking (customer_id, booked_by_user_id, package_id, booking_date, status, total_amount, payment_status)
--- VALUES (1, 1, 1, CURRENT_DATE, 'CONFIRMED', 999.99, 'PAID');
--- RESET ROLE;
+SAVEPOINT after_booking_update;
+
+UPDATE payment
+SET amount = amount + 100
+WHERE booking_id = 5;
+
+ROLLBACK TO SAVEPOINT after_booking_update;
+COMMIT;
+
